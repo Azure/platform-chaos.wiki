@@ -1,0 +1,3 @@
+## Extensions Discovery
+
+To learn about existing extensions that you can leverage to inject common chaotic events into your systems, please take a look at [EXTENSIONS.md](https://github.com/Azure/platform-chaos/blob/master/EXTENSIONS.md) in the project root directory. Further, if you wish to add an extension you've built, please simply [send us a PR](https://github.com/Azure/platform-chaos/blob/master/README.md#submitting-pull-requests) adding your extension information to that file! 
