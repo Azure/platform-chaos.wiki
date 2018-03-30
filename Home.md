@@ -10,14 +10,14 @@ We use this wiki to capture additional documentation and FAQs. ⚙️ 🌩
 
 ### Project
 
-* FAQ
-* Roadmap
-* Goals
+* [FAQ](https://github.com/Azure/platform-chaos/wiki/FAQ)
+* [Roadmap](https://github.com/Azure/platform-chaos/wiki/Roadmap)
+* [Goals](https://github.com/Azure/platform-chaos/wiki/Goals)
 
 ### Extensions
 
-* Discovering pre-built extensions
+* [Discovering pre-built extensions](https://github.com/Azure/platform-chaos/wiki/Extensions-Discovery)
 
 #### Node SDK
 
-* Building your first node extension
+* [Building your first node extension](https://github.com/Azure/platform-chaos/wiki/Walkthrough:-Building-your-first-node-extension)
