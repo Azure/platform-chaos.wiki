@@ -1,5 +1,3 @@
-## FAQ
-
 This is a collection of commonly asked questions and answers. If you don't see an answer to your question, please [open an issue](https://github.com/azure/platform-chaos/issues/new).
 
 ### I don't develop in NodeJS, can I still create chaos extensions?
