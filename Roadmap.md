@@ -1,5 +1,3 @@
-## Roadmap
-
 ### April 2018
 
 * Ship initial version
