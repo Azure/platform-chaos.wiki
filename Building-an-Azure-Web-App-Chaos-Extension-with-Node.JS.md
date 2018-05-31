@@ -1,4 +1,4 @@
-### Defining Chaos Extensions ###
+## Defining Chaos Extensions ##
 
 Chaos extensions are meant to be small, modular components built to either start or stop a chaotic event. They're meant to be the pieces of logic that directly interact with targeted cloud resources. 
 
