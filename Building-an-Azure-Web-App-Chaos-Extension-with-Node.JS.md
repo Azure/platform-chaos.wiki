@@ -4,18 +4,19 @@ Chaos extensions are meant to be small, modular components built to either start
 
 ## Getting Started: Building the WebApp Chaos Extension ##
 
-This is a simple chaos extension meant to target an Azure web app. There are two JavaScript files here: on that starts a chaotic event (shuts down a web app) and one that stops a chaotic event (restarts the web app). 
+This is a simple chaos extension meant to target an Azure web app. There are two JavaScript files here: one that starts a chaotic event (shuts down a web app) and one that stops a chaotic event (restarts the web app). 
 
-To start, create two folders- one labeled 'start' and the other labeled 'stop'.
+To start, create two folders - one labeled 'start' and the other labeled 'stop'.
 
 ### Package Dependencies ###
 
- We recommend installing the `azure-chaos-fn` package. It offers helpers that allow extensions authors to more quickly and easily build their own extensions without concerning themselves with the communication details with the orchestrator. The npm package page can be found [here](https://www.npmjs.com/package/azure-chaos-fn).
+We recommend installing the `azure-chaos-fn` package. It offers helpers that allow extension authors to more quickly and easily build their own extensions without concerning themselves with the communication details with the orchestrator. The npm package page can be found [here](https://www.npmjs.com/package/azure-chaos-fn).
 
- ```
-npm i azure-chaos-fn
 ```
-Additionally, we'll need a means of interacting with the Azure Web App Service. This functionality has been wrapped up in a Node package as well:
+npm i --save azure-chaos-fn
+```
+
+Additionally, we'll need a means of interacting with the Azure Web App Service. This functionality has been wrapped up in a npm package as well:
 
 ```
 npm i azure-arm-website
@@ -29,6 +30,7 @@ In your 'start' folder, create a new `index.js` file. This is where we'll build 
 const chaosFnUtility = require('azure-chaos-fn');
 const webSiteManagementClient = require('azure-arm-website');
 ```
+
 Next, we'll need a function that explicitly stops a web app in a given Azure subscription and resource group using the `webSiteManagementClient`. 
 
 ```javascript 
@@ -74,7 +76,7 @@ And we've done it! We've just written a chaos extension! Find the full source fi
 
 ### Stopping Chaotic Events ###
 
-The process to build an extensions to stop a chaotic event is virtually  with one key change. In this case, we would create an `index.js` file in the 'stop' folder and instead would call the `webApps.start` function. 
+The process to build an extension to stop a chaotic event is virtually the same, but with one key change. In this case, we would create an `index.js` file in the 'stop' folder and instead would call the `webApps.start` function. 
 
 ### Extensions As Azure functions ###
 
