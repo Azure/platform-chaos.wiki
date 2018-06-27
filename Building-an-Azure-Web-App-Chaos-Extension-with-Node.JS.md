@@ -6,6 +6,15 @@ Chaos extensions are meant to be small, modular components built to either start
 
 As they exist now, chaotic extensions live as Azure Functions that may be run via any of their offered [triggers](https://docs.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings) (http, timers, ad hoc, and various Azure-supported sources). This would allow the developer to run these functions on-demand under a series of different conditions.
 
+## Prerequisites ##
+
+* Node.js and npm installed
+* The Azure CLI 2.0 tool
+* An Azure Subscription
+* A running Web App Service
+* An Azure Storage Account
+
+
 ## Getting Started: Building the WebApp Chaos Extension Locally ##
 
 This is a simple chaos extension meant to target an Azure Web App. There are two JavaScript files here: one that starts a chaotic event (shuts down a web app) and one that stops a chaotic event (restarts the web app). 
@@ -96,9 +105,11 @@ module.exports = function (context, req) {
 
 And we've done it! We've just written a chaos extension! Find the full source file [here](https://github.com/trstringer/azure-chaos-fn-webapp-startstop/blob/master/start/index.js).
 
-### Running the Extension Locally ###
+## Running the Extension Locally ##
 
 In order to run this extension on a local machine, we'll make use of the `azure-functions-core-tools` to host our extension and the `platform-chaos-cli` tool to invoke it.
+
+### Hosting the Function ###
 
 In order to host the extension, we need to start by creating a `function.json` file in the `start` folder of our project. This file tells the Functions runtime that the contents represent a singular Azure Function as well as what sort of trigger will invoke it. We'll define ours as a `httpTrigger`. Paste this in each `function.json` files:
 
@@ -128,15 +139,76 @@ Http Functions:
 
         start: http://localhost:7071/api/start
 ```
+
+### Registering the Extension with the CLI Tool ###
+
 We'll need to use this uri in order to register our chaos extension with the `platform-chaos-cli` tool. In another terminal, we'll need to run the `chaos register` command with the flags `name`, `uri`, and `description` respectively with the `uri` flag being the output from your Azure Function. <strong>Make sure the `start` folder is not in your uri path</strong>. Your command should resemble the following:
 ```
-chaos register WebAppExtension http://localhost:7071/api "chaos extension for a web app"
+chaos register ExtensionName http://localhost:7071/api "chaos extension for a web app"
 ```
+We can confirm the extension has been registered by running `chaos list`. 
+
+### Invoking the Extension ###
+__Note:__ You'll need an Azure Subscription and a running Web App Service for this part
+
+Now for the fun part! The `platform-chaos-cli` tool comes with 2 registered commands baked in, `start`, and `stop`. Running the `start` command targets the `start` folder in our Azure Function project. In order to give the CLI tool an Azure resource to target, we pass it in the following format:
+
+```
+ chaos start extensionName --resources "subscriptionId/resGroupName/resName"
+```
+If necessary, we could have also targeted multiple Azure resources in one command with the syntax:
+
+```
+ chaos start extensionName --resources "subscriptionId/resGroupName/resName", "subscriptionId/resGroupName/resName2"
+```
+You may optionally add an `--accessToken` flag as well, otherwise you will be interactively logged in.
+
+And there we have it! If you visit the URL of the Azure Web App you targeted, you should be greeted with a lovely 403 error page. You can also view the log statements detailing the function's completion in your terminal.
 
 ### Stopping Chaotic Events ###
 
 The process to build an extension to stop a chaotic event is virtually the same, but with one key change. In this case, we would create an `index.js` file in the `stop` folder and instead would call the `webApps.start` function. It's a bit confusing to think calling a `start` function actually stops an event, but in this case, we're restarting our web app, thus ending the chaotic event. Be sure to add another `function.json` file (the same one above) in the `stop` folder as well as it is another function. 
 
 
-### Deploying Extensions to Azure ###
+### Publishing Extensions to Azure ###
 
+In order to publish the extension we just made, we'll have to create one in Azure with the same name we intend to deploy with. While you can do this in the portal, this walkthrough will accomplish this with the [Azure CLI 2.0](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest) tool. A Function App requires a storage account and resource group in order to be made. A sample script that creates them as well as the Azure Function App can be found below:
+
+```
+#!/bin/bash
+
+# Create resource group
+az group create --name myResourceGroup --location westeurope
+
+# Create an azure storage account
+az storage account create \
+  --name myconsumptionstore \
+  --location westeurope \
+  --resource-group myResourceGroup \
+  --sku Standard_LRS
+
+# Create Function App
+az functionapp create \
+  --name myconsumptionfunc \
+  --storage-account myconsumptionstore \
+  --consumption-plan-location westeurope \
+  --resource-group myResourceGroup
+```
+<sup>Source: https://docs.microsoft.com/en-us/azure/azure-functions/scripts/functions-cli-create-serverless </sup>
+
+Now that the Function App has been created, we're ready to deploy our local function to it. Simply run the following command, making sure to match the name of the function with the name of the Function App Service in Azure. 
+
+```
+func azure functionapp publish <FunctionAppName>
+```
+It may take a few minutes for the upload to complete, but once it does, we can confirm the function was successfully published by checking in the Azure portal. In order to access this app from the CLI tool, we'll need to update it with the uri of the newly published FunctionApp. Don't forget to inclue "/api" in your uri!
+
+```
+chaos register NewExtensionName http://NewURI.azurewebsites.net/api "Description of the extension" 
+```
+There's one more step before we're able to access this Function App. By default, you'll have to pass in the key of the app. You can find the key in the "Manage" section of your Function App in the portal. When you have that, you can run the `chaos start` command with the provided `key` flag. 
+
+```
+chaos start ExtensionName --resources "subscriptionId/resGroupName/resGroup" --key "keygoeshere"
+
+Run that command and your targeted web app should shut down! Success! 
