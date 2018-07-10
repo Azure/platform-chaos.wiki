@@ -266,7 +266,11 @@ It may take a few minutes for the upload to complete, but once it does, we can c
 chaos register NewExtensionName http://YourSiteName.azurewebsites.net/api "Description of the extension" 
 ```
 
-There's one more step before we're able to access this Azure Function App. By default, you'll have to pass in the key of the app. You can find the key in the "Manage" section of your Function App in the portal. When you have that, you can run the `chaos start` command with the provided `key` flag. 
+There's one more step before we're able to access this Azure Function App. By default, you'll have to pass in the key of the app. You can find the key in the "Manage" section of your Function App in the portal.
+![manage screenshot](https://github.com/Azure/platform-chaos/blob/init-linter/.github/azure-manage-screenshot.png)
+ 
+
+When you have that, you can run the `chaos start` command with the provided `key` flag. 
 
 ```
 chaos start ExtensionName --resources "subscriptionId/resGroupName/resGroup" --key "keygoeshere"
