@@ -10,11 +10,11 @@ Let's take a look at how to build such an extension, leveraging this technology 
 
 ## Prerequisites ##
 
-* Node.js and npm installed
-* The Azure CLI 2.0 tool
-* An Azure Subscription
-* A running Web App Service
-* An Azure Storage Account
+* [Node.js and npm installed](https://nodejs.org/en/)
+* [The Azure CLI 2.0 tool](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)
+* [An Azure Subscription](https://azure.microsoft.com/en-us/)
+* [A running Web App Service](https://azure.microsoft.com/en-us/services/app-service/web/)
+* [An Azure Storage Account](https://docs.microsoft.com/en-us/azure/storage/common/storage-quickstart-create-account?tabs=portal)
 
 
 ## Getting Started: Building the WebApp Chaos Extension Locally ##
@@ -65,7 +65,7 @@ Finally, we'll need the tool to invoke the chaos extension we're going to build.
 npm install --global platform-chaos-cli
 ```
 
-### Starting Chaotic Events ###
+### Starting the Chaotic Event ###
 
 In your `start` folder, create a new `index.js` file. This is where we'll build the part of the extension that induces chaos upon an Azure Web App. In the file, we'll need to reference the two dependencies we installed: the `azure-chaos-fn` package to manage the token and the Azure resource and the `azure-arm-website` package to interact with the specified web app.
 
@@ -116,8 +116,49 @@ module.exports = function (context, req) {
         });
 };
 ```
+### Stopping the Chaotic Event ###
 
-And we've done it! We've just written the a chaos extension! Find the full source file [here](https://github.com/trstringer/azure-chaos-fn-webapp-startstop/blob/master/start/index.js).
+The process to build an extension to stop a chaotic event is virtually the same, but with one key change. In this case, we would create an `index.js` file in the `stop` folder and instead would call the `webApps.start` function. It's a bit confusing to think calling a `start` function actually stops an event, but in this case, we're restarting our web app, thus ending the chaotic event. Be sure to add another `function.json` file (the same one above) in the `stop` folder as well as it is another function. Find the `stop` component of the extension below:
+
+```javascript
+const chaosFnUtility = require('azure-chaos-fn');
+const webSiteManagementClient = require('azure-arm-website');
+
+function startWebSite(credential, subscriptionId, resourceGroupName, resourceName, logger) {
+    const client = new webSiteManagementClient(credential, subscriptionId);
+    logger(`Starting web app ${resourceName} in resource group ${resourceGroupName}`);
+    return client.webApps.start(
+        resourceGroupName,
+        resourceName
+    );
+}
+
+module.exports = function (context, req) {
+    context.log('Beginning stop of chaos event');
+
+    context.log('Starting websites');
+    const credential = chaosFnUtility.parsers.accessTokenToCredentials(req);
+    const resources = chaosFnUtility.parsers.resourcesToObjects(req);
+    Promise.all(resources.map(resource => startWebSite(
+            credential,
+            resource.subscriptionId,
+            resource.resourceGroupName,
+            resource.resourceName,
+            context.log
+    )))
+        .then(() => {
+            context.log('Completed starting websites');
+            context.done();
+        })
+        .catch(err => {
+            context.log('Error starting websites');
+            context.log(err);
+            context.done();
+        });
+};
+```
+
+And we've done it! We've just written a chaos extension! Find the full source file [here](https://github.com/trstringer/azure-chaos-fn-webapp-startstop/blob/master/start/index.js).
 
 ## Running the Extension Locally ##
 
@@ -185,10 +226,6 @@ If necessary, we could have also targeted multiple Azure resources in one comman
 You may optionally add an `--accessToken` flag as well, otherwise you will be interactively logged in.
 
 And there we have it! If you visit the URL of the Azure Web App you targeted, you should be greeted with a lovely 403 error page. You can also view the log statements detailing the function's completion in your terminal.
-
-### Stopping Chaotic Events ###
-
-The process to build an extension to stop a chaotic event is virtually the same, but with one key change. In this case, we would create an `index.js` file in the `stop` folder and instead would call the `webApps.start` function. It's a bit confusing to think calling a `start` function actually stops an event, but in this case, we're restarting our web app, thus ending the chaotic event. Be sure to add another `function.json` file (the same one above) in the `stop` folder as well as it is another function. 
 
 
 ### Publishing Extensions to Azure ###
