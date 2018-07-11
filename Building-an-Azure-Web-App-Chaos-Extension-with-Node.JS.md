@@ -217,12 +217,6 @@ Now for the fun part! The `platform-chaos-cli` tool comes with 2 registered comm
  chaos start extensionName --resources "subscriptionId/resGroupName/resName"
 ```
 
-If necessary, we could have also targeted multiple Azure resources in one command with the syntax:
-
-```
- chaos start extensionName --resources "subscriptionId/resGroupName/resName", "subscriptionId/resGroupName/resName2"
-```
-
 You may optionally add an `--accessToken` flag as well, otherwise you will be interactively logged in.
 
 And there we have it! If you visit the URL of the Azure Web App you targeted, you should be greeted with a lovely 403 error page. You can also view the log statements detailing the function's completion in your terminal.
