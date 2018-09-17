@@ -20,4 +20,4 @@ We use this wiki to capture additional documentation and FAQs. ⚙️ 🌩
 
 #### Node SDK
 
-* [Building your first node extension](https://github.com/Azure/platform-chaos/wiki/Walkthrough:-Building-your-first-node-extension)
+* [Building your first node extension](https://github.com/Azure/platform-chaos/wiki/Building-an-Azure-Web-App-Chaos-Extension-with-Node.JS)
